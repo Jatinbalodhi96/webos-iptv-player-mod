@@ -39,14 +39,14 @@ html:not(.keyboard-nav) .account-avatar:hover {
 
 .account-menu {
   position: absolute;
-  top: calc(100% + 12px);
+  top: calc(100% + 14px);
   right: 0;
-  min-width: 320px;
+  min-width: 340px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.25);
-  padding: 8px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   z-index: 70;
 }
 
@@ -54,16 +54,16 @@ html:not(.keyboard-nav) .account-avatar:hover {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
+  padding: 14px 16px;
+  border-radius: 12px;
   color: var(--text-secondary);
   cursor: pointer;
   transition: background 120ms ease, color 120ms ease;
 }
 
 .account-menu-item.focused {
-  background: rgb(var(--accent-rgb) / 0.18);
-  color: var(--text-primary);
+  background: var(--accent);
+  color: #fff;
 }
 
 .account-menu-avatar {

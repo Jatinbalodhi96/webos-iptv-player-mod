@@ -14,16 +14,18 @@
   min-height: 0;
   min-width: 252px;
   max-width: calc(68px + 260px * var(--font-scale));
-  padding: 20px 12px;
+  padding: 24px 14px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.25);
+  border-radius: 22px;
 }
 
 .settings-title {
-  font-size: 36px;
-  margin: 0 16px 22px;
-  color: var(--accent);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 14px 22px;
+  color: var(--text-primary);
 }
 
 .settings-nav-list {
@@ -63,9 +65,9 @@ html[data-animation="essential"] .settings-nav-list .settings-nav-item {
   display: block;
   height: 100%;
   background: var(--bg-tertiary);
-  border: 1px solid var(--focus-ring);
-  border-radius: var(--radius);
-  box-shadow: 0 0 0 3px var(--focus-glow);
+  border: 2px solid var(--focus-ring);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--focus-glow), 0 8px 20px rgba(0, 0, 0, 0.32);
   transform: scale(1.03);
 }
 
@@ -76,26 +78,29 @@ html[data-animation="essential"] .settings-nav-list .settings-nav-item {
   gap: 14px;
   width: 100%;
   min-height: 58px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   color: var(--text-secondary);
   font-size: 20px;
+  font-weight: 500;
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 12px;
   white-space: nowrap;
 }
 
 .settings-nav-item.active {
   color: var(--accent);
+  font-weight: 600;
 }
 
 .settings-nav-item.active::before {
   position: absolute;
-  top: 13px;
-  bottom: 13px;
-  left: -13px;
+  top: 14px;
+  bottom: 14px;
+  left: -14px;
   width: 4px;
+  border-radius: 999px;
   background: var(--accent);
   content: '';
 }
@@ -104,7 +109,7 @@ html[data-animation="essential"] .settings-nav-list .settings-nav-item {
   color: var(--text-primary);
   background: var(--bg-tertiary);
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px var(--focus-glow);
+  box-shadow: 0 0 0 2px var(--focus-glow);
 }
 
 .settings-nav-item.active.focused {

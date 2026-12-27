@@ -19,15 +19,15 @@
 .search-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 20px 28px;
-  font-size: 34px;
+  padding: 18px 32px;
+  font-size: 32px;
   color: var(--text-primary);
-  background: var(--catalog-surface);
-  border: 3px solid var(--catalog-control);
-  border-radius: calc(var(--radius) * 1.5);
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  border-radius: 999px;
   outline: none;
 }
-.search-input.focused { border-color: var(--focus-ring); }
+.search-input.focused { border-color: var(--focus-ring); background: var(--bg-tertiary); }
 .search-results { display: block; }
 .search-empty { margin-top: 40px; }
 /* Movies and series are still loading under the channel and program results. */
@@ -110,10 +110,10 @@
   gap: 24px;
   box-sizing: border-box;
   height: calc(32px + 69px * var(--font-scale));
-  padding: 12px 20px;
+  padding: 12px 24px;
   border: 2px solid transparent;
-  border-radius: var(--radius);
-  background: var(--catalog-surface);
+  border-radius: 16px;
+  background: var(--bg-secondary);
   cursor: pointer;
 }
 .search-program-row.focused {
@@ -134,6 +134,7 @@
 .search-program-title {
   overflow: hidden;
   font-size: 28px;
+  font-weight: 500;
   color: var(--text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -157,15 +158,16 @@
 }
 .search-program-action {
   flex: none;
-  padding: 8px 14px;
-  border-radius: calc(var(--radius) * 0.75);
+  padding: 8px 18px;
+  border-radius: 999px;
   font-size: 20px;
+  font-weight: 500;
   color: var(--text-primary);
-  background: var(--catalog-control);
+  background: var(--bg-tertiary);
 }
 .search-program-row.state-live .search-program-action {
   color: #fff;
-  background: var(--accent-dim);
+  background: var(--accent);
 }
 
 /* Recent searches: a translucent panel hung from the tab bar's empty search
@@ -180,7 +182,7 @@
   bottom: 0;
   left: 0;
   z-index: 61;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.5);
 }
 .search-history-panel {
   position: fixed;
@@ -188,12 +190,12 @@
   box-sizing: border-box;
   min-width: calc(600px * var(--font-scale));
   max-width: 1200px;
-  padding: 20px 24px 12px;
-  background: rgb(var(--catalog-hero-scrim-rgb) / 0.82);
-  backdrop-filter: blur(24px);
+  padding: 22px 26px 14px;
+  background: rgb(var(--catalog-hero-scrim-rgb) / 0.88);
+  backdrop-filter: blur(28px);
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.5);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 }
 /* Fades in once the search box has slid open (a display toggle restarts it). */
 .search-history-dropdown--menu .search-history-panel {

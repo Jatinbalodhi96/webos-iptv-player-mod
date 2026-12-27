@@ -32,7 +32,7 @@
  * rule is both more specific and linked later — so on a gap-less engine it
  * replaces the gap instead of adding to it. Restate the sums.
  */
-html.q-no-flex-gap .tab-bar-inner > .tab-bar-account { margin-left: 52px; }
+html.q-no-flex-gap .tab-bar-inner > .tab-bar-account { margin-left: 34px; }
 html.q-no-flex-gap .epg-prog-title > .epg-bell-glyph { margin-left: 18px; }
 html.q-no-flex-gap .settings-field > .settings-item-hint { margin-top: 14px; }
 html.q-no-flex-gap .live-preview-favorite { margin-right: 20px; }
@@ -91,10 +91,10 @@ html.q-no-flex-gap .player-menu .menu-choices > .row-focus-layer { margin-top: 0
 html.q-no-flex-gap .xtream-fields { margin-right: -16px; }
 
 @supports not (backdrop-filter: blur(1px)) {
-  .player-sidebar { background: rgb(20, 20, 35); }
+  .player-sidebar { background: rgb(16, 16, 20); }
   .player-menu,
   .number-entry,
-  .live-preview-message { background: rgb(10, 10, 15); }
+  .live-preview-message { background: rgb(11, 11, 13); }
   .search-history-panel { background: var(--bg-secondary); }
 }
 

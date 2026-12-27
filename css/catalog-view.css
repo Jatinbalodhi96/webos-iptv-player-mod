@@ -52,12 +52,12 @@
   z-index: 1;
 }
 .catalog-hero-kicker {
-  font-size: 22px; letter-spacing: 4px; font-weight: 700;
+  font-size: 20px; letter-spacing: 3px; font-weight: 600;
   color: var(--accent); text-transform: uppercase;
 }
 .catalog-hero-title {
-  margin: 12px 0 0; font-size: 64px; font-weight: 800;
-  color: var(--text-primary); line-height: 1.05;
+  margin: 12px 0 0; font-size: 64px; font-weight: 700; letter-spacing: -0.025em;
+  color: var(--text-primary); line-height: 1.06;
 }
 
 .catalog-rails {
@@ -84,9 +84,9 @@
     var(--bg-primary) 340px);
 }
 
-.catalog-rail { margin-bottom: 28px; }
-.catalog-rail-title { margin: 0 0 12px; font-size: 30px; font-weight: 600; color: var(--text-primary); }
-.catalog-rail-track { display: flex; gap: 20px; overflow-x: auto; padding: 12px 12px 20px; margin: 0 -12px; }
+.catalog-rail { margin-bottom: 32px; }
+.catalog-rail-title { margin: 0 0 14px; font-size: 28px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); }
+.catalog-rail-track { display: flex; gap: 22px; overflow-x: auto; padding: 14px 14px 22px; margin: 0 -14px; }
 /* Rails and the browse page scroll by focus and pointer edge scroll; a rail
    bar would also shrink the fixed-height category rail and add a vertical
    one, and the page bar would cut into the full-bleed hero. Chrome 121+
@@ -97,7 +97,7 @@
 .catalog-rails::-webkit-scrollbar, .catalog-rail-track::-webkit-scrollbar { display: none; }
 .catalog-rails-body .catalog-rail-track { margin-left: -80px; padding-left: 80px; }
 
-.catalog-grid-title { margin: 0 0 24px; font-size: 44px; font-weight: 700; color: var(--text-primary); }
+.catalog-grid-title { margin: 0 0 24px; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
 .catalog-grid-count { margin-left: 20px; font-size: 26px; font-weight: var(--font-weight-text); color: var(--text-secondary); }
 .catalog-sort {
   display: flex;
@@ -108,13 +108,13 @@
 }
 .catalog-sort-label { font-size: 24px; color: var(--text-secondary); }
 .catalog-sort .dropdown { min-width: 240px; }
-.catalog-sort .dropdown-sizer { font-weight: 700; }
+.catalog-sort .dropdown-sizer { font-weight: 600; }
 .catalog-sort .dropdown-menu { max-height: none; }
 .catalog-sort .dropdown-trigger,
 .catalog-sort-direction { font-family: inherit; line-height: 1.4; }
-.catalog-sort .catalog-sort-direction { gap: 10px; min-width: 0; padding: 12px 16px; }
+.catalog-sort .catalog-sort-direction { gap: 10px; min-width: 0; padding: 12px 18px; }
 .catalog-sort .catalog-sort-direction:not(.active) {
-  background: var(--bg-primary);
+  background: var(--bg-secondary);
   color: var(--text-primary);
 }
 .catalog-sort .catalog-sort-direction.active { background: var(--catalog-sort-selected-bg); }
@@ -142,11 +142,9 @@
   max-width: none;
   padding: 24px 0;
   border: 0;
-  border-right: 1px solid rgb(var(--accent-rgb) / 0.3);
+  border-right: 1px solid var(--border);
   border-radius: 0;
-  background:
-    radial-gradient(120% 45% at 0 0, rgb(var(--accent-rgb) / 0.16), transparent 70%),
-    linear-gradient(90deg, rgb(var(--accent-rgb) / 0.07), rgb(var(--accent-rgb) / 0.02));
+  background: var(--bg-secondary);
 }
 .catalog-sidebar-managing { bottom: 64px; }
 .catalog-sidebar-list {
@@ -169,18 +167,20 @@
 .catalog-sidebar .settings-nav-item.active {
   color: var(--text-primary);
   font-weight: 600;
-  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.22), rgb(var(--accent-rgb) / 0.09));
-  border-color: rgb(var(--accent-rgb) / 0.38);
-  box-shadow: inset 0 1px 0 rgb(var(--accent-rgb) / 0.35), 0 0 16px rgb(var(--accent-rgb) / 0.08);
+  background: var(--bg-tertiary);
+  border-color: var(--border);
+  box-shadow: none;
 }
 .catalog-sidebar .settings-nav-item.active::before { display: none; }
 .catalog-sidebar .settings-nav-item.focused {
-  background: rgb(var(--accent-rgb) / 0.08);
+  background: var(--accent);
+  color: #fff;
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px var(--focus-glow);
+  box-shadow: 0 0 0 2px var(--focus-glow), 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 .catalog-sidebar .settings-nav-item.active.focused {
-  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.22), rgb(var(--accent-rgb) / 0.09));
+  background: var(--accent);
+  color: #fff;
 }
 .catalog-sidebar-name {
   flex: 1 1 auto;
@@ -190,13 +190,14 @@
 }
 .catalog-sidebar-count {
   flex: none;
-  padding: 1px 10px;
+  padding: 2px 10px;
   border-radius: 999px;
-  background: rgb(var(--accent-rgb) / 0.14);
+  background: var(--bg-tertiary);
   color: var(--text-secondary);
   font-size: 18px;
 }
-.catalog-sidebar .active .catalog-sidebar-count { background: rgb(var(--accent-rgb) / 0.24); }
+.catalog-sidebar .active .catalog-sidebar-count { background: rgb(var(--accent-rgb) / 0.22); }
+.catalog-sidebar .focused .catalog-sidebar-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
 .catalog-sidebar-slot-divided::before {
   position: absolute;
   top: -4px;
@@ -212,13 +213,15 @@
 .catalog-poster-wrap {
   position: relative;
   width: 220px; height: 330px;
-  border-radius: calc(var(--radius) * 1.5); overflow: hidden;
+  border-radius: 18px; overflow: hidden;
   background: var(--catalog-surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
 }
 .catalog-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
 .catalog-poster-empty { display: flex; align-items: center; justify-content: center; font-size: 72px; color: var(--text-secondary); }
 .catalog-tile-name {
-  margin-top: 10px; font-size: 22px; color: var(--text-primary);
+  margin-top: 12px; font-size: 22px; font-weight: 500; color: var(--text-primary);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 /* A Continue Watching series: two cards fan out to its right. The cards sit
@@ -228,7 +231,7 @@
 .catalog-tile-stack::after {
   content: '';
   position: absolute; left: 0; z-index: -1;
-  border-radius: calc(var(--radius) * 1.5);
+  border-radius: 18px;
   background: var(--catalog-stack);
 }
 .catalog-tile-stack::before { top: 12px; width: 228px; height: 306px; opacity: var(--catalog-stack-near-opacity); }
@@ -241,9 +244,10 @@
   border-color: transparent !important;
 }
 .catalog-tile.focused .catalog-poster-wrap {
-  outline: 3px solid var(--catalog-focus);
+  transform: scale(1.045);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px rgb(var(--catalog-focus-rgb) / 0.25), 0 10px 24px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
 }
 
 .catalog-see-all-card {
@@ -323,13 +327,13 @@
 .series-detail { position: relative; padding-top: 280px; }
 .detail-btn {
   display: inline-flex; align-items: center; gap: 10px;
-  padding: 14px 20px; border-radius: calc(var(--radius) * 1.25); border: 3px solid transparent;
+  padding: 14px 28px; border-radius: 999px; border: 3px solid transparent;
   background: var(--catalog-control); color: var(--text-primary); font-size: 24px; font-weight: 600;
   white-space: nowrap; cursor: pointer;
 }
-.detail-btn-primary { background: var(--accent-dim); color: #fff; }
+.detail-btn-primary { background: var(--accent); color: #fff; }
 .detail-btn-danger { color: var(--danger); }
-.detail-btn.focused { border-color: var(--text-primary); }
+.detail-btn.focused { border-color: var(--text-primary); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); }
 .detail-btn-icon { display: inline-flex; width: 28px; height: 28px; flex: 0 0 auto; }
 .detail-btn-icon svg { width: 100%; height: 100%; }
 .detail-btn-code { font-weight: var(--font-weight-text); }
@@ -364,14 +368,16 @@ button.detail-icon-btn.focused { box-shadow: none; }
   display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
   width: 62px; height: 62px; box-sizing: border-box; border-radius: 50%;
   border: 3px solid transparent; background: var(--catalog-control);
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 .detail-icon-circle svg { width: 28px; height: 28px; }
 /* On reads like an episode's watched mark: a white glyph on an accent circle. */
-.detail-icon-btn.on .detail-icon-circle { border-color: var(--accent); background: var(--accent-dim); color: #fff; }
+.detail-icon-btn.on .detail-icon-circle { border-color: var(--accent); background: var(--accent); color: #fff; }
 .detail-icon-btn.focused .detail-icon-circle {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px var(--focus-glow), 0 0 20px var(--focus-glow);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--focus-glow), 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 /* The ring's accent would vanish into an on circle's accent border. */
 .detail-icon-btn.on.focused .detail-icon-circle { border-color: var(--text-primary); }
@@ -406,7 +412,7 @@ button.detail-icon-btn.focused { box-shadow: none; }
    actions and seasons start below it, each on a full line. */
 .detail-poster-art ~ .series-detail-head .series-detail-intro { max-width: 1320px; min-height: 352px; }
 
-.series-seasons { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
+.series-seasons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
 /* Ends with the episode rows, short of their mark column (88px) and gap. */
 .series-detail-head .series-seasons { margin-right: 104px; }
 /* Loading, failure, and no-episode notes take the season row's slot. */
@@ -414,41 +420,41 @@ button.detail-icon-btn.focused { box-shadow: none; }
 .series-episodes .catalog-hint { font-size: 26px; }
 .series-season-btn {
   box-sizing: border-box; flex: 0 0 auto; width: var(--season-width, auto);
-  padding: 12px 28px; border-radius: calc(var(--radius) * 1.25); border: 3px solid transparent;
-  background: var(--catalog-control); color: var(--text-primary); font-size: 26px; font-weight: 600; cursor: pointer;
+  padding: 12px 28px; border-radius: 999px; border: 3px solid transparent;
+  background: var(--catalog-control); color: var(--text-primary); font-size: 24px; font-weight: 600; cursor: pointer;
 }
-.series-season-btn.active { border-color: var(--accent); background: var(--accent-dim); color: #fff; }
+.series-season-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
 /* Beat the global accent ring, which would match the selected season's border. */
-.series-season-btn.focused { border-color: var(--text-primary) !important; }
+.series-season-btn.focused { border-color: var(--text-primary) !important; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42); }
 
 .series-episodes { position: relative; overflow-anchor: none; }
 .series-episodes-spacer { position: relative; width: 100%; }
 .series-episode-cell { position: absolute; left: 0; right: 0; display: flex; align-items: stretch; gap: 16px; }
 .series-episode-cell .episode-row { flex: 1 1 auto; min-width: 0; }
 .episode-mark {
-  flex: 0 0 auto; width: 88px; padding: 0; border-radius: calc(var(--radius) * 1.5); border: 3px solid transparent;
-  background: var(--catalog-surface); color: var(--text-secondary); cursor: pointer;
+  flex: 0 0 auto; width: 88px; padding: 0; border-radius: 18px; border: 3px solid transparent;
+  background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
 .episode-mark svg { width: 36px; height: 36px; }
 /* Watched reads like a title's watched badge: a white check on an accent circle. */
 .episode-mark.watched svg {
   box-sizing: border-box; width: 44px; height: 44px; padding: 9px;
-  border-radius: 50%; background: var(--accent-dim); color: #fff;
+  border-radius: 50%; background: var(--accent); color: #fff;
 }
 .episode-mark.focused { border-color: var(--focus-ring); }
 .episode-row {
   box-sizing: border-box;
   display: flex; gap: 20px; align-items: flex-start;
-  padding: 20px 24px; border-radius: calc(var(--radius) * 1.5); background: var(--catalog-surface);
+  padding: 20px 24px; border-radius: 18px; background: var(--bg-secondary);
   border: 3px solid transparent; cursor: pointer;
 }
-.episode-row.focused { border-color: var(--focus-ring); }
+.episode-row.focused { border-color: var(--focus-ring); background: var(--bg-tertiary); }
 .episode-badge { display: inline-flex; width: 32px; height: 32px; flex: 0 0 auto; color: var(--text-secondary); margin-top: 4px; }
 .episode-badge svg { width: 100%; height: 100%; }
 .episode-still {
   flex: 0 0 auto; align-self: center; width: 192px; height: 108px;
-  object-fit: cover; border-radius: var(--radius);
+  object-fit: cover; border-radius: 12px;
 }
 .episode-body { flex: 1 1 auto; min-width: 0; }
 .episode-title { display: flex; align-items: center; gap: 16px; font-size: 28px; font-weight: 600; color: var(--text-primary); }
@@ -456,7 +462,7 @@ button.detail-icon-btn.focused { box-shadow: none; }
 .episode-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .episode-resume {
   font-size: 20px; font-weight: 600; color: #fff;
-  background: var(--accent-dim); border-radius: calc(var(--radius) * 0.75); padding: 2px 12px;
+  background: var(--accent); border-radius: 999px; padding: 3px 14px;
 }
 .episode-meta { font-size: 22px; color: var(--text-secondary); margin-top: 6px; }
 .episode-plot {
@@ -473,16 +479,19 @@ button.detail-icon-btn.focused { box-shadow: none; }
   justify-content: flex-start;
   gap: 16px;
   min-width: calc(460px * var(--font-scale));
-  height: calc(80px * var(--font-scale));
+  height: calc(76px * var(--font-scale));
   box-sizing: border-box;
-  padding: 0 24px 0 28px;
-  border-color: rgb(var(--accent-rgb) / 0.35);
-  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.18), rgb(var(--accent-rgb) / 0.04));
+  padding: 0 28px;
+  border-color: var(--border);
+  background: var(--bg-secondary);
   color: var(--text-primary);
-  font-size: 26px;
+  font-size: 25px;
   font-weight: 600;
 }
-.btn.catalog-all-categories.focused { border-color: var(--focus-ring); }
+.btn.catalog-all-categories.focused { border-color: var(--focus-ring); background: var(--accent); color: #fff; }
+.btn.catalog-all-categories.focused .catalog-all-categories-icon,
+.btn.catalog-all-categories.focused .catalog-all-categories-chevron { color: #fff; }
+.btn.catalog-all-categories.focused .catalog-all-categories-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
 .catalog-all-categories-icon,
 .catalog-all-categories-chevron {
   display: inline-flex;

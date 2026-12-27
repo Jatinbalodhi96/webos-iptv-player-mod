@@ -53,14 +53,14 @@
 .subs-offset-card,
 .number-entry,
 .live-preview-message {
-  --text-primary: #e8e8e8;
-  --text-secondary: #a0a0b0;
-  --text-muted: #666680;
-  --scrollbar-thumb: #666680;
-  --bg-secondary: #12121a;
-  --bg-tertiary: #1a1a2e;
-  --border: #2a2a3e;
-  --overlay-divider: rgba(255, 255, 255, 0.25);
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --text-muted: #6e6e73;
+  --scrollbar-thumb: #58585e;
+  --bg-secondary: #151518;
+  --bg-tertiary: #222226;
+  --border: rgba(255, 255, 255, 0.12);
+  --overlay-divider: rgba(255, 255, 255, 0.22);
   --overlay-chip: rgba(255, 255, 255, 0.14);
   color: var(--text-primary);
 }
@@ -257,10 +257,10 @@
 
 .si-badge {
   font-weight: 700;
-  padding: 2px 10px;
-  border-radius: calc(var(--radius) * 0.5);
+  padding: 3px 12px;
+  border-radius: 999px;
   color: #fff;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
 }
 
 .si-badge--uhd { background: #6c4cd6; }
@@ -279,8 +279,8 @@
 .si-pill {
   max-width: 156px;
   font-weight: 600;
-  padding: 2px 10px;
-  border-radius: calc(var(--radius) * 0.5);
+  padding: 3px 12px;
+  border-radius: 999px;
   background: var(--overlay-chip);
   color: var(--text-primary);
 }
@@ -946,14 +946,14 @@
   left: 0;
   width: fit-content;
   height: 1080px;
-  background: rgba(10, 10, 15, 0.92);
-  backdrop-filter: blur(12px);
+  background: rgba(16, 16, 20, 0.88);
+  backdrop-filter: blur(28px);
   z-index: 70;
   display: flex;
   flex-direction: row;
   overflow: hidden;
   transform: translateX(-100%);
-  transition: transform 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   border-right: 1px solid var(--border);
 }
 
@@ -1342,14 +1342,14 @@ html[data-animation="full"] .player-sidebar.visible.group-picker-hint .sidebar-p
   min-width: 340px;
   max-width: 440px;
   height: 1080px;
-  background: rgba(10, 10, 15, 0.92);
-  backdrop-filter: blur(12px);
+  background: rgba(16, 16, 20, 0.88);
+  backdrop-filter: blur(28px);
   z-index: 70;
   display: flex;
   flex-direction: column;
-  padding: 24px;
+  padding: 28px;
   transform: translateX(100%);
-  transition: transform 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   border-left: 1px solid var(--border);
 }
 
@@ -1358,12 +1358,14 @@ html[data-animation="full"] .player-sidebar.visible.group-picker-hint .sidebar-p
 }
 
 .player-menu .menu-header {
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .player-menu .menu-header h2 {
   font-size: 28px;
-  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
   overflow-wrap: break-word; /* a long one-word title (de at text size 150) stays inside the panel */
 }
 
@@ -1594,11 +1596,12 @@ html[data-animation="full"] .player-sidebar.visible.group-picker-hint .sidebar-p
   flex-direction: column;
   width: 1100px;
   max-height: 600px;
-  background: rgba(30, 30, 50, 0.95);
-  border-radius: calc(var(--radius) * 1.5);
-  padding: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(16px);
+  background: rgba(22, 22, 26, 0.92);
+  border-radius: 24px;
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(28px);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6);
   overflow: hidden;
   /* Under the menu and sidebar, which open over it and take its keys. */
   z-index: 65;
@@ -1607,7 +1610,8 @@ html[data-animation="full"] .player-sidebar.visible.group-picker-hint .sidebar-p
 .subs-overlay-header {
   flex: none;
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   margin-bottom: 16px;
 }
@@ -1617,13 +1621,13 @@ html[data-animation="full"] .player-sidebar.visible.group-picker-hint .sidebar-p
   width: 100%;
   box-sizing: border-box;
   margin-bottom: 16px;
-  padding: 12px 16px;
+  padding: 12px 22px;
   font-family: inherit;
   font-size: 24px;
   color: var(--text-primary);
   background: var(--bg-tertiary);
   border: 2px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 999px;
   outline: none;
 }
 
