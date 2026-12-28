@@ -37,6 +37,7 @@ vi.mock('../services/storage-service', () => ({
     getSubtitlePref: vi.fn(), setSubtitlePref: vi.fn(),
     getAudioPref: vi.fn(), setAudioPref: vi.fn(),
     setResume: vi.fn(), clearResume: vi.fn(), setCatalogMark: vi.fn(), getResumeList: vi.fn(() => []), getResume: vi.fn(() => null),
+    setResumePoint: vi.fn(() => false),
     removeWatchlist: vi.fn(),
     getPickedOnlineSub: vi.fn(), setPickedOnlineSub: vi.fn(),
     setCatchupProgress: vi.fn(), getCatchupProgress: vi.fn(), clearCatchupProgress: vi.fn(),
@@ -857,6 +858,44 @@ describe('Player scrubbing', () => {
   });
 });
 
+describe('Player Rewind and Fast-forward', () => {
+  const MOVIE_FILE = { ...CHANNEL_NO_CATCHUP, catchup: '', catchupSource: '', url: 'http://host/movies/m1.mkv' };
+
+  it.each([
+    ['a movie', () => player.playVod({
+      kind: 'vod', accountId: 'x1', itemId: 'm1', title: 'Movie One', poster: '',
+      url: 'http://host/m1.mp4', subtitles: [], resumeSecs: 0, onBack: vi.fn(),
+    })],
+    ['a program that has ended', () => player.play(0, CATCHUP)],
+    ['a movie file in a playlist', () => {
+      playlistMock.getByIndex.mockReturnValue(MOVIE_FILE);
+      player.play(0);
+    }],
+  ])('step through %s, also with the OSD hidden', (_label, start) => {
+    start();
+    player.hideOSD();
+    player.handleAction('fast_forward');
+    player.handleAction('fast_forward');
+    expect(container.querySelector('#player-osd')!.classList.contains('hidden')).toBe(false);
+    expect(container.querySelector('.osd-scrub-time')!.textContent).toBe('0:20');
+    commitSeek();
+    expect(video.currentTime).toBe(20);
+
+    player.hideOSD();
+    player.handleAction('rewind');
+    commitSeek();
+    expect(video.currentTime).toBe(10);
+
+    // The menu or the channel list is open.
+    player.hideOSD();
+    allowAutoRevealOsd = false;
+    player.handleAction('rewind');
+    commitSeek();
+    expect(video.currentTime).toBe(10);
+    expect(container.querySelector('#player-osd')!.classList.contains('hidden')).toBe(true);
+  });
+});
+
 describe('Player catch-up pause/play', () => {
   beforeEach(() => player.play(0, CATCHUP)); // catch-up → OSD shown, finite duration
 
@@ -1620,14 +1659,15 @@ describe('Player playlist movie files', () => {
     expect(video.paused).toBe(true);
   });
 
-  it('leaves Fast-forward alone on a paused file rather than jump to its end', () => {
+  it('steps with Fast-forward on a paused file rather than jump to its end', () => {
     Object.assign(video, { seekable: { length: 1, start: () => 0, end: () => 1800 } });
     player.play(0);
     player.handleAction('select');
     expect(video.paused).toBe(true);
     video.currentTime = 600;
     player.handleAction('fast_forward');
-    expect(video.currentTime).toBe(600);
+    commitSeek();
+    expect(video.currentTime).toBe(610);
   });
 
   it('seeks from the phone with the OSD down, inside what plays', () => {
@@ -3476,6 +3516,21 @@ describe('Player live playback', () => {
       else delete (el as unknown as { paused?: boolean }).paused;
     };
 
+    it('leaves the point a reconnect holds when the app is hidden during it', async () => {
+      const v = await startVod();
+      at(v, 600);
+      played(v);
+      v.dispatchEvent(new Event('error'));
+      expect(vi.mocked(StorageService.setResume)).toHaveBeenLastCalledWith(
+        expect.objectContaining({ itemId: 'm1', position: 600 }), expect.anything());
+      at(v, 0);
+      vi.mocked(StorageService.setResume).mockClear();
+      vi.mocked(StorageService.setResumePoint).mockClear();
+      player.suspend();
+      expect(StorageService.setResume).not.toHaveBeenCalled();
+      expect(StorageService.setResumePoint).not.toHaveBeenCalled();
+    });
+
     it('fails at once when the movie never played', async () => {
       const v = await startVod();
       v.dispatchEvent(new Event('error'));
@@ -3917,6 +3972,7 @@ describe('Player live playback', () => {
       player.handleAction('left');
       v.dispatchEvent(new Event('error'));
       player.handleAction('left');
+      player.handleAction('rewind');
       vi.advanceTimersByTime(CONFIG.PLAYER.SEEK_COMMIT_DELAY);
       const target = v.currentTime;
       expect(target).toBe(590);
@@ -4966,6 +5022,21 @@ describe('Player start over', () => {
       expect(load.mock.calls[0][0]).toBe('http://host/play/c1');
     });
 
+    it('steps back with Rewind, and forward with Fast-forward only to correct it', async () => {
+      keepElement();
+      player.play(0, ON_AIR);
+      await flush();
+      const load = loads();
+      video.currentTime = 300;
+      player.handleAction('rewind');
+      player.handleAction('rewind');
+      player.handleAction('fast_forward');
+      commitSeek();
+      expect(params(load.mock.calls[0][0])).toEqual({ start: PROG_START + 290, end: NOW });
+      player.handleAction('fast_forward');
+      expect(load.mock.calls[1][0]).toBe('http://host/play/c1');
+    });
+
     it('asks a Flussonic HLS archive with a token for the program up to now, part by part', async () => {
       // A playlist header's flussonic catch-up on index.m3u8?token=… URLs.
       const flussonic = { ...CHANNEL, url: 'https://host/c1/index.m3u8?token=t1', catchup: 'flussonic', catchupSource: '' };
@@ -5875,9 +5946,13 @@ describe('Player live DVR', () => {
     expect(liveButton().classList.contains('is-live')).toBe(true);
   });
 
-  it('reloads plain live without a buffer to join live, as it cannot seek there', () => {
+  it.each([
+    ['without a buffer', () => fakeVideo(Infinity)],
+    // webOS 26 reports one for a TS channel.
+    ['whose buffer never ends', () => fakeLiveVideo(0, Infinity, 60).video],
+  ])('reloads plain live %s to join live, as it cannot seek there', (_, make) => {
     onRow();
-    const plain = fakeVideo(Infinity);
+    const plain = make();
     player.init(plain);
     player.play(0);
     player.handleAction('pause');
@@ -6009,6 +6084,17 @@ describe('Player live DVR', () => {
     roll(20, 28);
     player.handleAction('play');
     expect(buffer.currentTime).toBe(28 - PAD);
+  });
+
+  it('resumes where it paused when the buffer that rolled past never ends', () => {
+    const { video: buffer, setWindow: roll } = fakeLiveVideo(0, Infinity, 8);
+    player.init(buffer);
+    player.play(0);
+    player.handleAction('pause');
+    roll(20, Infinity);
+    player.handleAction('play');
+    expect(buffer.paused).toBe(false);
+    expect(buffer.currentTime).toBe(8);
   });
 
   it('rewind jumps to the oldest point, fast_forward to live', () => {
@@ -7109,6 +7195,141 @@ describe('Player VOD mode', () => {
     player.handleAction('back');
     expect(StorageService.setResume).toHaveBeenLastCalledWith(
       expect.objectContaining({ itemId: 'e1', position: 5 }), { keepStart: true });
+  });
+
+  it('saves a VOD\'s point when the app is hidden, as at power-off', () => {
+    const video = fakeVideo(1800);
+    player.init(video);
+    player.playVod(req({ itemId: 'e2', kind: 'episode', holdsSeriesPlace: true }));
+    video.dispatchEvent(new Event('loadedmetadata'));
+    video.currentTime = 900;
+    vi.mocked(StorageService.setResume).mockClear();
+    player.suspend();
+    expect(StorageService.setResume).toHaveBeenCalledWith(
+      expect.objectContaining({ itemId: 'e2', position: 900, duration: 1800 }), { keepStart: true });
+  });
+
+  it('saves a playing VOD\'s point every checkpoint interval, once its resume seek landed', () => {
+    vi.useFakeTimers();
+    try {
+      const video = fakeVideo(3600);
+      player.init(video);
+      player.playVod(req({ resumeSecs: 900 }));
+      vi.mocked(StorageService.setResume).mockClear();
+      vi.advanceTimersByTime(CONFIG.CATCHUP.CHECKPOINT_INTERVAL);
+      video.dispatchEvent(new Event('timeupdate'));
+      expect(StorageService.setResume).not.toHaveBeenCalled();
+
+      video.dispatchEvent(new Event('loadedmetadata'));
+      video.currentTime = 1000;
+      video.dispatchEvent(new Event('timeupdate'));
+      expect(StorageService.setResume).toHaveBeenCalledTimes(1);
+      expect(StorageService.setResume).toHaveBeenCalledWith(
+        expect.objectContaining({ itemId: '10', position: 1000 }), { keepStart: false });
+
+      video.currentTime = 1010;
+      video.dispatchEvent(new Event('timeupdate'));
+      expect(StorageService.setResume).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(CONFIG.CATCHUP.CHECKPOINT_INTERVAL);
+      video.dispatchEvent(new Event('timeupdate'));
+      expect(StorageService.setResume).toHaveBeenLastCalledWith(
+        expect.objectContaining({ itemId: '10', position: 1010 }), { keepStart: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  describe('checkpoints', () => {
+    const owner = { kind: 'series' as const, itemId: 's1' };
+    const checkpoint = (video: HTMLVideoElement) => {
+      vi.advanceTimersByTime(CONFIG.CATCHUP.CHECKPOINT_INTERVAL);
+      video.dispatchEvent(new Event('timeupdate'));
+    };
+    const storageCalls = () => [
+      StorageService.setResume, StorageService.setResumePoint, StorageService.clearResume,
+      StorageService.setCatalogMark, StorageService.removeWatchlist,
+    ].map(fn => vi.mocked(fn).mock.calls.length);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      for (const fn of [StorageService.setResume, StorageService.setResumePoint, StorageService.clearResume,
+        StorageService.setCatalogMark, StorageService.removeWatchlist]) vi.mocked(fn).mockClear();
+    });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('moves a stored point alone, and writes nothing while the point stays', () => {
+      vi.mocked(StorageService.setResumePoint).mockReturnValue(true);
+      try {
+        const video = fakeVideo(1800);
+        player.init(video);
+        player.playVod(req({ itemId: 'e1', kind: 'episode', episodeQueue: [req({ itemId: 'e2' })], watchlistOwner: owner }));
+        video.dispatchEvent(new Event('loadedmetadata'));
+        video.currentTime = 600;
+        checkpoint(video);
+        expect(StorageService.setResumePoint).toHaveBeenCalledWith('x1', 'episode', 'e1', 600, 1800);
+        expect(StorageService.setResume).not.toHaveBeenCalled();
+
+        // Paused: the position stays, so neither a checkpoint nor hiding writes.
+        checkpoint(video);
+        player.suspend();
+        expect(StorageService.setResumePoint).toHaveBeenCalledTimes(1);
+      } finally {
+        vi.mocked(StorageService.setResumePoint).mockReturnValue(false);
+      }
+    });
+
+    it('never finishes an episode in its credits, so a seek back keeps it going', () => {
+      const video = fakeVideo(1800);
+      player.init(video);
+      player.playVod(req({ itemId: 'e1', kind: 'episode', episodeQueue: [req({ itemId: 'e2' })], watchlistOwner: owner }));
+      video.dispatchEvent(new Event('loadedmetadata'));
+      video.currentTime = 1790;
+      checkpoint(video);
+      player.suspend();
+      expect(storageCalls()).toEqual([0, 0, 0, 0, 0]);
+
+      video.currentTime = 1200;
+      checkpoint(video);
+      expect(StorageService.setResume).toHaveBeenCalledWith(
+        expect.objectContaining({ itemId: 'e1', position: 1200 }), { keepStart: false });
+      expect(StorageService.clearResume).not.toHaveBeenCalled();
+      expect(StorageService.setCatalogMark).not.toHaveBeenCalled();
+    });
+
+    it('leaves the stored point alone when hidden before the resume seek lands', () => {
+      const video = fakeVideo(3600);
+      player.init(video);
+      player.playVod(req({ resumeSecs: 900 }));
+      player.suspend();
+      expect(storageCalls()).toEqual([0, 0, 0, 0, 0]);
+    });
+  });
+
+  it('finishes an episode when CH+ leaves it while the credits prompt shows', () => {
+    vi.mocked(StorageService.getUpNextTiming).mockReturnValueOnce('180');
+    const video = episodeVideo();
+    const owner = { kind: 'series' as const, itemId: 's1' };
+    const next = {
+      url: 'http://host:8080/series/u/p/e2.mp4', title: 'Series One — S1E2',
+      poster: '', accountId: 'x1', itemId: 'e2', kind: 'episode' as const, subtitles: [],
+      watchlistOwner: owner,
+    };
+    player.playVod(req({ itemId: 'e1', kind: 'episode', episodeQueue: [next], watchlistOwner: owner }));
+    player.hideOSD();
+    video.currentTime = 1700;
+    video.dispatchEvent(new Event('timeupdate'));
+    expect(player.upNextPromptVisible()).toBe(true);
+    vi.mocked(StorageService.clearResume).mockClear();
+    vi.mocked(StorageService.setResume).mockClear();
+
+    player.handleAction('channel_up');
+
+    expect(StorageService.clearResume).toHaveBeenCalledWith('x1', 'episode', 'e1');
+    expect(StorageService.setCatalogMark).toHaveBeenCalledWith('x1', 'episode', 'e1', { watched: true });
+    expect(StorageService.setResume).not.toHaveBeenCalledWith(
+      expect.objectContaining({ itemId: 'e1' }), expect.anything());
+    expect(StorageService.setResume).toHaveBeenCalledWith(
+      expect.objectContaining({ itemId: 'e2', position: 0 }), { keepStart: true });
   });
 
   describe('episode skips', () => {

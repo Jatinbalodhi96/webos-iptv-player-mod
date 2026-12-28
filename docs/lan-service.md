@@ -544,6 +544,12 @@ and the phone clears their masks as soon as the address changes.
 Rejected uploads (HTTP 400) and missing-id deletes (HTTP 404) do **not**
 fire the event.
 
+An upload replaces the stored playlist of the same name only once it is
+written in full, so a full disk (HTTP 400) leaves the stored one whole. A
+replacement that fails or is interrupted partway is undone, at the latest
+when the server next starts, so a playlist never pairs with the metadata of
+another upload.
+
 Uploaded files remain server-authoritative. Setup actions remain in a shared
 in-memory queue until the TV acknowledges them. If the app misses a push,
 bundled-service initialization consumes the queue after reconnecting.
@@ -610,6 +616,12 @@ The service is tied to the app's visibility. When the app is backgrounded
 (`visibilitychange → hidden`) the app calls Luna `stop`, which closes the
 HTTP listener and releases the `keepAlive` activity — neither the LAN
 port nor the service process lingers while other webOS apps are in use.
+
+An app closed from outside, as `ares-launch --close` does, is never hidden
+first, so it sends no `stop`. The service notices that its `serviceEvents`
+subscription ended and closes the server ten seconds later
+(`event=lan.idle_stop`), unless a `start` or a new subscription arrives
+first, as after a page reload.
 
 When the app is foregrounded (`visibilitychange → visible`) it calls
 Luna `start` again, which re-binds the HTTP server on its previous port,

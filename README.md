@@ -56,6 +56,7 @@
 
 - **M3U playlists** — load multiple M3U/M3U8 lists, auto-deduplicated, and temporarily disable a source without deleting its setup
 - **Xtream Codes accounts** — add or temporarily disable accounts, or switch between accounts from the top-bar avatar; playlists and EPG data are derived from their credentials
+  - Changing the password or live stream format keeps data for identifiable channels. If only the server address or username changed, choose **Keep saved data** to retain favorites, channel settings, and reminders. If you switched accounts or providers, choose **Use as new account** (default). Back cancels the save.
 - **LAN setup** — scan a QR code to configure playlists, Xtream accounts, XMLTV guides, online subtitles, and the AI server, or upload `.m3u` files, from a phone or computer on the same network ([LAN service](docs/lan-service.md))
 - **Phone remote** — the same QR code turns the phone into a remote: D-pad, section shortcuts, volume and mute, channels, audio and subtitle tracks, recent and favorite channels, and a search whose results play, replay, or set reminders on the TV ([phone remote](docs/lan-service.md#phone-remote))
 - **Scheduled refresh** — refresh channel lists, program guides, and Xtream Movies/Series catalogs on separate schedules, turn channel-list or guide refresh off, or reload everything on demand with Refresh All Data
@@ -116,7 +117,7 @@ Off by default: turn on **Use AI features** and enter an OpenAI-compatible serve
 - **AI search** — find channels, programs, movies, and series from a request such as "football tonight", with AI-enhanced multilingual search and AI program genres
 - **AI suggestions** — for EPG mapping, parental controls, and channel tidy-up, and cleaner titles for online subtitle search
 - **Phone remote requests** — ask in your own words to find and play something, set a reminder, replay an aired program, seek or start over, switch episodes, or add favorites and Watchlist titles; most actions can be undone ([phone remote](docs/lan-service.md#phone-remote))
-- **Privacy** — each feature sends only the text it needs, never viewing history, login details, stream URLs, or hidden or locked items; daily limits cap usage
+- **Privacy** — AI features send only the text they need, never viewing history, login details, or stream URLs. Background AI tasks skip hidden and locked content. A PIN authorizes playback, not AI use. If AI is enabled, during authorized playback of a locked movie or episode, subtitle search may send the title to your AI server. Translation may send subtitle text, including when a saved translation automatically resumes to finish missing parts. Daily limits cap usage.
 
 **Development**
 
@@ -313,11 +314,11 @@ Open with the **Blue** key or the **Settings** tab in the top bar. Sections:
 | Yellow | Show OSD | Edit channel list | Search guide |
 | Green | Toggle favorite (in sidebar/menu) | Toggle favorite (on focused channel) | — |
 | Play/Pause | Pause/resume playback | — | — |
-| Rewind/Fast-Forward | To oldest / Go to live (live DVR) | — | — |
+| Rewind/Fast-Forward | Live DVR: to oldest / Go to live. Movies, episodes, and catch-up: rewind / fast-forward; hold for larger steps (in a program still on air, Fast-Forward goes live) | — | — |
 | Ch +/- | Channel +/- | Previous/next channel | Jump 10 channels/programs |
 | 0-9 | Direct channel entry | Direct channel entry | — |
 
-When a panel and the OSD are both visible, each Left or Right press dismisses one layer before seeking: groups first, then the channel list, or the player menu. On movies and series, Down enters the controls, Left/Right move focus, and Up returns to the timeline. When the OSD appears automatically at tune-in, press Back to hide it, then Right to open the menu without waiting.
+When a panel and the OSD are both visible, each Left or Right press dismisses one layer before seeking: groups first, then the channel list, or the player menu. On movies and series, Down enters the controls, Left/Right move focus, and Up returns to the timeline. On the Up Next card, Left/Right choose between **Play now** and **Cancel**. When the OSD appears automatically at tune-in, press Back to hide it, then Right to open the menu without waiting.
 
 In the Timeline layout, Up/Down change channels and keep the time, Left/Right step between programs and turn the page by half hours, Ch +/- page through channels, and Red — or the **Back to now** pill on the time ruler once you page away — jumps back to now. Yellow searches the guide as in the Channel schedule layout, filtering the timeline's channels by name.
 

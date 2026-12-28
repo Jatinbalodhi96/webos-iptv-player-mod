@@ -175,10 +175,13 @@ export class Player {
   // can pick the copy a refresh put in its place.
   private rebinds = 0;
   private dvrPauseTick: ReturnType<typeof setInterval> | null = null;
-  // Catch-up and movie-file progress checkpointing. Wall-clock time of the
-  // last periodic save; every play() resets it to Date.now() so the first
-  // checkpoint fires CHECKPOINT_INTERVAL after tune-in, not immediately.
+  // Catch-up, movie-file and VOD progress checkpointing. Wall-clock time of
+  // the last periodic save; every play() and playVod() resets it to
+  // Date.now() so the first checkpoint fires CHECKPOINT_INTERVAL after
+  // tune-in, not immediately.
   private catchupCheckpointAt = 0;
+  // The VOD position the last checkpoint saved, so a pause writes nothing.
+  private vodCheckpoint = -1;
   // The playing channel's URL names a movie file (see isMovieFile()).
   private movieFile = false;
   // A `.ts` channel, which may be live, becomes a movie file once the TV
@@ -349,6 +352,7 @@ export class Player {
       getVideoElement: () => this.videoEl,
       getChannel: () => this.currentChannel,
       getVod: () => this.vod,
+      isHidden: () => this.hidden,
       playbackLabel: () => this.playbackLabel(),
       // The OSD names the subtitle and a running translation's progress.
       onChanged: () => {
@@ -764,6 +768,9 @@ export class Player {
     this.startupWatchdog.stop();
     // A pending skip waits for resume(); its kept origin marks it.
     this.episodeSkip.hold();
+    // The TV may close a hidden app, as at power-off, with no stop().
+    this.checkpointVod();
+    if (this.vod) this.tracks.suspend();
     if (!this.videoEl || !this.currentChannel) return;
     if (this.wasPlayingBeforeHide) return; // already suspended
     // A Luna pipeline lives outside the page, so hiding always unloads it,
@@ -926,6 +933,7 @@ export class Player {
     const resumed: VodPlayback = { ...v, resumeSecs };
     if (this.authorizeVod(resumed, () => {
       if (reload || this.vod !== v) this.playVodResolved(resumed, outage, timing);
+      else this.tracks.resumeVodTranslation();
     })) return;
     log.info('Resume waits for the parental PIN', 'event=parental.playback.relocked',
       `kind=${v.kind}`);
@@ -1418,6 +1426,8 @@ export class Player {
     this.catchupSession = null;
     this.liveFailure = null;
     this.vod = v;
+    this.catchupCheckpointAt = Date.now();
+    this.vodCheckpoint = -1;
     if (playbackQueue(v)?.length) {
       this.upNextTiming = timing ?? StorageService.getUpNextTiming();
     }
@@ -1477,6 +1487,29 @@ export class Player {
       categoryId: v.categoryId,
       categoryIds: v.categoryIds,
     }, { keepStart: v.holdsSeriesPlace === true });
+  }
+
+  // A periodic or hide-time save moves the point and never ends, drops or
+  // advances the title: its first seconds and its credits keep the last
+  // point, and only an end, Back or a skip finishes it. A point not yet
+  // landed or lost to a reconnect is no point: false then.
+  private checkpointVod(): boolean {
+    const v = this.vod;
+    const el = this.videoEl;
+    if (!v || !el || this.pendingResumeSecs > 0 || this.vodRetry.inOutage || this.episodeSkip.isSettling()) return false;
+    const duration = Number.isFinite(el.duration) ? el.duration : 0;
+    if (duration <= 0) return false;
+    const at = this.pendingSeekTarget ?? (el.currentTime || 0);
+    if (at >= duration - CONFIG.XTREAM.RESUME_FINISH_PAD) return true;
+    const early = at < CONFIG.XTREAM.RESUME_MIN_SECS;
+    if (early && !v.holdsSeriesPlace) return true;
+    const position = early ? 0 : at;
+    if (position === this.vodCheckpoint) return true;
+    this.vodCheckpoint = position;
+    if (!StorageService.setResumePoint(v.accountId, v.kind, v.itemId, position, duration)) {
+      this.saveVodResume({ advance: false, target: position });
+    }
+    return true;
   }
 
   private saveCatchupProgress(opts?: { completed?: boolean }): void {
@@ -1552,6 +1585,10 @@ export class Player {
       case 'left':
       case 'right':
         this.stepPlayback(action);
+        break;
+      case 'rewind':
+      case 'fast_forward':
+        this.seekByKey(action);
         break;
       case 'play':
         if (this.holdVodReconnect()) break;
@@ -1830,8 +1867,9 @@ export class Player {
   skipEpisode(step: 1 | -1): boolean {
     const v = this.vod;
     if (!v || v.kind !== 'episode') return false;
-    // Counting down to the next episode: forward starts it now.
-    if (this.upNext.isRunning()) {
+    // Counting down to the next episode, or prompting for it in the credits:
+    // forward starts it now.
+    if (this.upNext.isRunning() || (step > 0 && this.upNextPromptVisible())) {
       if (step < 0) return false;
       this.playNextItem();
       return true;
@@ -2288,6 +2326,20 @@ export class Player {
     if (!this.playbackOsdVisible()) return;
     if (this.seekable() || this.liveSeek()) this.scrubBy(action === 'left' ? -1 : 1);
     else this.osd.resetTimer();
+  }
+
+  // Live goes to an end of its window, and a program on air forward to live,
+  // unless that key corrects a pending step back. The rest steps like Left and
+  // Right, also with the OSD hidden, but not under an open panel.
+  private seekByKey(action: 'rewind' | 'fast_forward'): void {
+    const back = action === 'rewind';
+    if (this.vod || this.isMovieFile() || (this.catchupInfo && (back || this.scrub || !this.catchupOnAir()))) {
+      if (this.canAutoRevealOsd() && !this.osd.showsMessage()) this.scrubBy(back ? -1 : 1);
+    } else if (back) {
+      this.goToOldest();
+    } else {
+      this.goToLive();
+    }
   }
 
   handleOsdKey(action: Action): boolean {
@@ -3061,9 +3113,10 @@ export class Player {
     }
     if (this.liveDvr.lag() <= 0) return;
     // A live buffer joins live again at its newest point; a stream without
-    // one only by loading again.
+    // one only by loading again. So does a TS channel on webOS 26, whose
+    // buffer ends at Infinity, where no seek can go.
     const last = v.seekable ? v.seekable.length - 1 : -1;
-    if (last < 0) {
+    if (last < 0 || !Number.isFinite(v.seekable.end(last))) {
       this.liveDvr.joinLive();
       this.userPaused = false;
       this.reloadCurrentStream(false);
@@ -3198,7 +3251,7 @@ export class Player {
   private rejoinLiveBuffer(v: HTMLVideoElement): void {
     if (this.catchupInfo || this.vod || v.duration !== Infinity || !v.seekable || v.seekable.length === 0) return;
     const last = v.seekable.length - 1;
-    if (v.currentTime >= v.seekable.start(last)) return;
+    if (v.currentTime >= v.seekable.start(last) || !Number.isFinite(v.seekable.end(last))) return;
     v.currentTime = Math.max(v.seekable.start(last), v.seekable.end(last) - CONFIG.PLAYER.DVR_GO_LIVE_PAD);
     this.liveDvr.joinLive();
   }
@@ -3242,6 +3295,12 @@ export class Player {
         this.catchupCheckpointAt = now;
         this.saveCatchupProgress();
         this.saveChannelResume();
+      }
+    } else if (this.vod) {
+      const now = Date.now();
+      // A point not yet landed waits, rather than waiting a whole interval.
+      if (now - this.catchupCheckpointAt >= CONFIG.CATCHUP.CHECKPOINT_INTERVAL && this.checkpointVod()) {
+        this.catchupCheckpointAt = now;
       }
     }
     this.osd.refreshProgress();
@@ -3877,10 +3936,8 @@ export class Player {
         if (this.videoEl && !this.videoEl.paused) this.pauseToggle();
         break;
       case 'rewind':
-        this.goToOldest();
-        break;
       case 'fast_forward':
-        this.goToLive();
+        this.seekByKey(action);
         break;
       case 'number':
         if (event) this.playChannelNumber(event.number);

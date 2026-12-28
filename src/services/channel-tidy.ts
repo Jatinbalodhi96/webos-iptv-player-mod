@@ -5,7 +5,7 @@
 import { statedGenre } from '../utils/group-genre';
 import type { Genre } from '../utils/group-genre-lexicon';
 import { LANGUAGE_CODES } from './subtitle-search/title-cleanup';
-import { foldNonAsciiSearchText, splitLetterNumberPlusTokens } from '../utils/unicode-text';
+import { foldChannelName, splitLetterNumberPlusTokens } from '../utils/unicode-text';
 import type { ProgramGenre } from './program-genre-ai';
 
 export interface TidyChannel {
@@ -215,7 +215,7 @@ export function nameParts(name: string): NameParts {
 }
 
 function fold(text: string): string {
-  const lower = /^[\x00-\x7f]*$/.test(text) ? text.toLowerCase() : foldNonAsciiSearchText(text);
+  const lower = /^[\x00-\x7f]*$/.test(text) ? text.toLowerCase() : foldChannelName(text);
   return splitLetterNumberPlusTokens(lower).join(' ');
 }
 
@@ -321,18 +321,11 @@ export function planTidy(channels: readonly TidyChannel[]): TidySuggestion[] {
   const countries = new Set<string>();
   parts.forEach(part => { if (part.country) countries.add(part.country); });
 
-  const parent = channels.map((_channel, index) => index);
-  const root = (index: number): number => {
-    while (parent[index] !== index) {
-      parent[index] = parent[parent[index]];
-      index = parent[index];
-    }
-    return index;
-  };
-  const union = (a: number, b: number): void => {
-    const ra = root(a);
-    const rb = root(b);
-    if (ra !== rb) parent[Math.max(ra, rb)] = Math.min(ra, rb);
+  const hiddenBy = new Map<number, number>();
+  const keepBest = (members: number[]): void => {
+    if (members.length < 2) return;
+    const keeper = keeperOf(members, parts);
+    for (const index of members) if (index !== keeper) hiddenBy.set(index, keeper);
   };
 
   // One name in one country is one channel, unless their guide ids disagree.
@@ -347,49 +340,16 @@ export function planTidy(channels: readonly TidyChannel[]): TidySuggestion[] {
   });
   byName.forEach((members) => {
     if (members.length < 2) return;
-    const keys = new Set<string>();
-    members.forEach(index => { if (ids[index].key) keys.add(ids[index].key); });
-    if (keys.size <= 1) {
-      members.forEach(index => union(members[0], index));
-      return;
-    }
-    const firstById = new Map<string, number>();
+    const byId = new Map<string, number[]>();
     members.forEach((index) => {
       const key = ids[index].key;
       if (!key) return;
-      const first = firstById.get(key);
-      if (first === undefined) firstById.set(key, index);
-      else union(first, index);
+      const group = byId.get(key);
+      if (group) group.push(index);
+      else byId.set(key, [index]);
     });
-  });
-  // One guide id is one channel, unless its names part ways: a timeshift or a
-  // region ("Alpha +1", "Alpha One North" and "Alpha One South") stays apart.
-  const byId = new Map<string, number>();
-  channels.forEach((_channel, index) => {
-    const key = ids[index].key;
-    if (!key || /\+\s*\d/.test(parts[index].core)) return;
-    const seen = byId.get(key);
-    if (seen === undefined) {
-      byId.set(key, index);
-      return;
-    }
-    const a = nameKey(parts[seen].core);
-    const b = nameKey(parts[index].core);
-    if (a.indexOf(b) === 0 || b.indexOf(a) === 0) union(seen, index);
-  });
-
-  const sets = new Map<number, number[]>();
-  channels.forEach((_channel, index) => {
-    const r = root(index);
-    const members = sets.get(r);
-    if (members) members.push(index);
-    else sets.set(r, [index]);
-  });
-  const hiddenBy = new Map<number, number>();
-  sets.forEach((members) => {
-    if (members.length < 2) return;
-    const keeper = keeperOf(members, parts);
-    for (const index of members) if (index !== keeper) hiddenBy.set(index, keeper);
+    if (byId.size <= 1) keepBest(members);
+    else byId.forEach(keepBest);
   });
 
   // The names left on screen, so a cleanup never makes two channels look alike.
