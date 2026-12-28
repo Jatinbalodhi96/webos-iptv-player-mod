@@ -23,7 +23,7 @@
   z-index: 3;
   flex: 0 0 760px;
   width: 760px;
-  padding: 0 40px 0 32px;
+  padding: 0 36px 0 28px;
   display: flex;
   flex-direction: column;
   box-shadow: -20px 0 44px rgba(0, 0, 0, 0.22);
@@ -58,7 +58,7 @@
   justify-content: center;
   border: 2px solid transparent;
   border-radius: 50%;
-  background: var(--bg-tertiary);
+  background: transparent;
   color: var(--text-primary);
   transform: none;
 }
@@ -74,9 +74,8 @@
 .live-preview-favorite.focused,
 .live-preview-favorite:hover {
   border-color: var(--focus-ring) !important;
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 0 0 2px var(--focus-glow), 0 8px 20px rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, .16);
+  box-shadow: 0 0 12px var(--focus-glow);
   transform: none;
 }
 
@@ -141,7 +140,7 @@
   bottom: 18px;
   right: 20px;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   color: #fff;
 }
 
@@ -152,17 +151,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.42);
+  background: transparent;
   color: #fff;
   border: 2px solid transparent;
-  border-radius: 50%;
+  border-radius: var(--radius);
   transform: none;
 }
 
 .live-preview-controls .live-preview-button.focused {
   border-color: var(--focus-ring) !important;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--focus-glow), 0 8px 20px rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, .16);
+  box-shadow: 0 0 12px var(--focus-glow);
   transform: none;
 }
 

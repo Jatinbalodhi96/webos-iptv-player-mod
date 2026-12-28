@@ -84,9 +84,9 @@
     var(--bg-primary) 340px);
 }
 
-.catalog-rail { margin-bottom: 32px; }
-.catalog-rail-title { margin: 0 0 14px; font-size: 28px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); }
-.catalog-rail-track { display: flex; gap: 22px; overflow-x: auto; padding: 14px 14px 22px; margin: 0 -14px; }
+.catalog-rail { margin-bottom: 28px; }
+.catalog-rail-title { margin: 0 0 12px; font-size: 30px; font-weight: 600; letter-spacing: -0.015em; color: var(--text-primary); }
+.catalog-rail-track { display: flex; gap: 20px; overflow-x: auto; padding: 12px 12px 20px; margin: 0 -12px; }
 /* Rails and the browse page scroll by focus and pointer edge scroll; a rail
    bar would also shrink the fixed-height category rail and add a vertical
    one, and the page bar would cut into the full-bleed hero. Chrome 121+
@@ -108,13 +108,13 @@
 }
 .catalog-sort-label { font-size: 24px; color: var(--text-secondary); }
 .catalog-sort .dropdown { min-width: 240px; }
-.catalog-sort .dropdown-sizer { font-weight: 600; }
+.catalog-sort .dropdown-sizer { font-weight: 700; }
 .catalog-sort .dropdown-menu { max-height: none; }
 .catalog-sort .dropdown-trigger,
 .catalog-sort-direction { font-family: inherit; line-height: 1.4; }
-.catalog-sort .catalog-sort-direction { gap: 10px; min-width: 0; padding: 12px 18px; }
+.catalog-sort .catalog-sort-direction { gap: 10px; min-width: 0; padding: 12px 16px; }
 .catalog-sort .catalog-sort-direction:not(.active) {
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   color: var(--text-primary);
 }
 .catalog-sort .catalog-sort-direction.active { background: var(--catalog-sort-selected-bg); }
@@ -216,12 +216,12 @@
   border-radius: 18px; overflow: hidden;
   background: var(--catalog-surface);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+  transition: box-shadow 200ms ease;
 }
 .catalog-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
 .catalog-poster-empty { display: flex; align-items: center; justify-content: center; font-size: 72px; color: var(--text-secondary); }
 .catalog-tile-name {
-  margin-top: 12px; font-size: 22px; font-weight: 500; color: var(--text-primary);
+  margin-top: 10px; font-size: 22px; font-weight: 500; color: var(--text-primary);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 /* A Continue Watching series: two cards fan out to its right. The cards sit
@@ -244,7 +244,6 @@
   border-color: transparent !important;
 }
 .catalog-tile.focused .catalog-poster-wrap {
-  transform: scale(1.045);
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
@@ -372,7 +371,7 @@ button.detail-icon-btn.focused { box-shadow: none; }
 }
 .detail-icon-circle svg { width: 28px; height: 28px; }
 /* On reads like an episode's watched mark: a white glyph on an accent circle. */
-.detail-icon-btn.on .detail-icon-circle { border-color: var(--accent); background: var(--accent); color: #fff; }
+.detail-icon-btn.on .detail-icon-circle { border-color: var(--accent); background: var(--accent-dim); color: #fff; }
 .detail-icon-btn.focused .detail-icon-circle {
   border-color: var(--focus-ring);
   background: var(--accent);
@@ -412,7 +411,7 @@ button.detail-icon-btn.focused { box-shadow: none; }
    actions and seasons start below it, each on a full line. */
 .detail-poster-art ~ .series-detail-head .series-detail-intro { max-width: 1320px; min-height: 352px; }
 
-.series-seasons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+.series-seasons { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
 /* Ends with the episode rows, short of their mark column (88px) and gap. */
 .series-detail-head .series-seasons { margin-right: 104px; }
 /* Loading, failure, and no-episode notes take the season row's slot. */
@@ -421,9 +420,9 @@ button.detail-icon-btn.focused { box-shadow: none; }
 .series-season-btn {
   box-sizing: border-box; flex: 0 0 auto; width: var(--season-width, auto);
   padding: 12px 28px; border-radius: 999px; border: 3px solid transparent;
-  background: var(--catalog-control); color: var(--text-primary); font-size: 24px; font-weight: 600; cursor: pointer;
+  background: var(--catalog-control); color: var(--text-primary); font-size: 26px; font-weight: 600; cursor: pointer;
 }
-.series-season-btn.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.series-season-btn.active { border-color: var(--accent); background: var(--accent-dim); color: #fff; }
 /* Beat the global accent ring, which would match the selected season's border. */
 .series-season-btn.focused { border-color: var(--text-primary) !important; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42); }
 
