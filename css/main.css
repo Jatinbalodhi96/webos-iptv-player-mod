@@ -1,54 +1,54 @@
 :root {
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
-  --bg-tertiary: #1a1a2e;
-  --bg-card: #16213e;
-  --text-primary: #e8e8e8;
-  --text-secondary: #a0a0b0;
-  --text-muted: #666680;
-  --scrollbar-thumb: #666680;
-  --accent: #00d4ff;
-  --accent-dim: #007e9e;
-  --accent-rgb: 0 212 255;
-  --accent-glow: rgb(var(--accent-rgb) / 0.3);
-  --channel-health-healthy: #63d89b;
-  --channel-health-suspect: #f3c969;
-  --channel-health-unavailable: #ef7b7b;
-  --danger: #ff4757;
-  --danger-rgb: 255 71 87;
-  --success: #2ed573;
-  --warning: #ffa502;
-  --warning-rgb: 255 165 2;
-  --remote-key-red: #e74c3c;
-  --remote-key-green: #2ecc71;
-  --remote-key-yellow: #f1c40f;
-  --remote-key-blue: #3498db;
-  --border: #2a2a3e;
-  --catalog-surface: #14161c;
-  --catalog-control: #23262f;
-  --catalog-focus: #5b8cff;
-  --catalog-focus-rgb: 91 140 255;
-  --catalog-hero-scrim-rgb: 10 10 15;
-  --catalog-sort-selected-bg: #007e9e;
+  --bg-primary: #0b0b0d;
+  --bg-secondary: #151518;
+  --bg-tertiary: #202024;
+  --bg-card: #1b1b20;
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --text-muted: #6e6e73;
+  --scrollbar-thumb: #58585e;
+  --accent: #0a84ff;
+  --accent-dim: #0066d6;
+  --accent-rgb: 10 132 255;
+  --accent-glow: rgb(var(--accent-rgb) / 0.28);
+  --channel-health-healthy: #30d158;
+  --channel-health-suspect: #ffd60a;
+  --channel-health-unavailable: #ff453a;
+  --danger: #ff453a;
+  --danger-rgb: 255 69 58;
+  --success: #30d158;
+  --warning: #ff9f0a;
+  --warning-rgb: 255 159 10;
+  --remote-key-red: #ff453a;
+  --remote-key-green: #30d158;
+  --remote-key-yellow: #ffd60a;
+  --remote-key-blue: #0a84ff;
+  --border: #2c2c32;
+  --catalog-surface: #121215;
+  --catalog-control: #242429;
+  --catalog-focus: #0a84ff;
+  --catalog-focus-rgb: 10 132 255;
+  --catalog-hero-scrim-rgb: 11 11 13;
+  --catalog-sort-selected-bg: #0066d6;
   /* The cards fanned behind a Continue Watching series tile. */
   --catalog-stack: var(--text-muted);
   --catalog-stack-near-opacity: 0.7;
   --catalog-stack-far-opacity: 0.4;
-  --radius: 8px;
+  --radius: 14px;
   --font-family: -apple-system, 'LG Smart UI', 'Helvetica Neue', Arial, sans-serif;
   /* Body text weight; a custom theme can make it light. */
   --font-weight-text: 400;
   /* Guide timing colors: aired (with replay), on now, and upcoming. */
-  --past: #5fc99a;
-  --past-rgb: 95 201 154;
-  --live: #5fc99a;
-  --live-rgb: 95 201 154;
-  --future: #8c9cf0;
-  --future-rgb: 140 156 240;
+  --past: #30d158;
+  --past-rgb: 48 209 88;
+  --live: #30d158;
+  --live-rgb: 48 209 88;
+  --future: #64d2ff;
+  --future-rgb: 100 210 255;
   /* Player overlay glass; custom themes change its opacity. */
-  --overlay-bg: rgba(30, 30, 50, 0.75);
-  --overlay-frosted-bg: rgba(244, 246, 249, 0.85);
-  --transition: 0.2s ease;
+  --overlay-bg: rgba(24, 24, 28, 0.82);
+  --overlay-frosted-bg: rgba(242, 242, 247, 0.88);
+  --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   --font-scale: 1;
 }
 
@@ -276,10 +276,11 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 24px;
+  padding: 10px 28px;
   font-size: 22px;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  font-weight: 500;
+  border: 2px solid transparent;
+  border-radius: 999px;
   background: var(--bg-tertiary);
   color: var(--text-primary);
   cursor: pointer;
@@ -288,19 +289,19 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 }
 
 .btn-primary {
-  background: var(--accent-dim);
+  background: var(--accent);
   border-color: var(--accent);
-  color: white;
+  color: #fff;
 }
 
 .btn-danger {
-  background: rgb(var(--danger-rgb) / 0.2);
-  border-color: var(--danger);
+  background: rgb(var(--danger-rgb) / 0.18);
+  border-color: rgb(var(--danger-rgb) / 0.45);
   color: var(--danger);
 }
 
 .btn-large {
-  padding: 14px 40px;
+  padding: 14px 44px;
   font-size: 26px;
 }
 
@@ -333,10 +334,12 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
   transform: translateX(-50%) translateY(20px);
   background: var(--bg-card);
   color: var(--text-primary);
-  padding: 14px 32px;
-  border-radius: var(--radius);
+  padding: 14px 36px;
+  border-radius: 999px;
   font-size: 24px;
+  font-weight: 500;
   border: 1px solid var(--border);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
   opacity: 0;
   transition: opacity 0.3s, transform 0.3s;
   z-index: 9999;
@@ -353,14 +356,14 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
   position: fixed;
   top: 108px;
   right: 64px;
-  padding: 20px 26px 16px;
+  padding: 20px 30px 18px;
   /* Same surface as the player OSD (palette in player.css), which it shares the
      screen with; `[data-overlay]` swaps both to frosted at once. */
   background: var(--overlay-bg);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(16px);
-  border-radius: var(--radius);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 0 18px var(--accent-glow);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px);
+  border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   text-align: center;
   opacity: 0;
   transform: translateY(-12px) scale(0.94);
@@ -385,9 +388,8 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
   padding: 4px 0;
   color: var(--text-primary);
   font-size: 68px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  text-shadow: 0 0 18px var(--accent-glow);
   animation: number-entry-pop 0.22s ease-out;
 }
 
@@ -398,7 +400,7 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
   height: 4px;
   margin-top: 14px;
   background: var(--border);
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 .number-entry-countdown-fill {
@@ -490,7 +492,7 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.65);
   z-index: 10000;
 }
 .reminder-prompt.hidden,
@@ -506,8 +508,9 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 .parental-pin-dialog {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 40px 48px;
+  border-radius: 24px;
+  padding: 44px 52px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.6);
   /* Grows with the text size, so a line keeps its words together at 150. */
   max-width: calc(720px * var(--font-scale));
   text-align: center;
@@ -523,7 +526,8 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 .confirmation-message {
   color: var(--text-primary);
   font-size: 30px;
-  margin: 0 0 32px;
+  font-weight: 500;
+  margin: 0 0 36px;
 }
 
 /* A message of two sentences breaks between them. */
@@ -534,7 +538,7 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 .reminder-buttons,
 .confirmation-buttons {
   display: flex;
-  gap: 24px;
+  gap: 20px;
   justify-content: center;
 }
 
@@ -543,7 +547,7 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 .catchup-resume-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 20px;
   justify-content: center;
 }
 
@@ -554,13 +558,14 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 .reminder-btn,
 .catchup-resume-btn,
 .confirmation-btn {
-  min-width: 160px;
-  padding: 14px 32px;
+  min-width: 170px;
+  padding: 14px 36px;
   font-size: 26px;
+  font-weight: 500;
   color: var(--text-primary);
-  background: transparent;
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--bg-tertiary);
+  border: 2px solid transparent;
+  border-radius: 999px;
   cursor: pointer;
 }
 
@@ -568,9 +573,9 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 .catchup-resume-btn.focused,
 .confirmation-btn.focused {
   border-color: var(--focus-ring);
-  background: var(--accent-dim);
+  background: var(--accent);
   color: #fff;
-  box-shadow: 0 0 12px var(--focus-glow);
+  box-shadow: 0 0 0 2px var(--focus-glow), 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
 .confirmation-title {

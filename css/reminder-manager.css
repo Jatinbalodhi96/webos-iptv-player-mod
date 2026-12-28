@@ -4,9 +4,7 @@
   height: 100%;
   padding: 46px 80px 64px;
   overflow-y: auto;
-  background:
-    radial-gradient(circle at 78% -20%, rgb(var(--accent-rgb) / 0.16), transparent 42%),
-    var(--bg-primary);
+  background: var(--bg-primary);
 }
 
 .reminder-manager-hero {
@@ -31,15 +29,15 @@
   color: var(--text-secondary);
   font-size: 21px;
   font-weight: 600;
-  background: rgb(var(--catalog-hero-scrim-rgb) / 0.45);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--bg-tertiary);
+  border: 2px solid transparent;
+  border-radius: 999px;
 }
 
 .reminder-manager-back,
 .reminder-manager-clear {
   min-height: 60px;
-  padding: 12px 22px;
+  padding: 12px 26px;
   font-size: 22px;
 }
 
@@ -87,6 +85,8 @@
   margin: 0;
   color: var(--text-primary);
   font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.05;
 }
 
