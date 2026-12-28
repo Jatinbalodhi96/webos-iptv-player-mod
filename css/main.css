@@ -17,8 +17,8 @@
   --danger: #ff453a;
   --danger-rgb: 255 69 58;
   --success: #30d158;
-  --warning: #ff9f0a;
-  --warning-rgb: 255 159 10;
+  --warning: #ffa502;
+  --warning-rgb: 255 165 2;
   --remote-key-red: #ff453a;
   --remote-key-green: #30d158;
   --remote-key-yellow: #ffd60a;
@@ -296,7 +296,7 @@ button:not(:disabled):not(.account-avatar):not(.toggle-option):not(.source-toggl
 
 .btn-danger {
   background: rgb(var(--danger-rgb) / 0.18);
-  border-color: rgb(var(--danger-rgb) / 0.45);
+  border-color: var(--danger);
   color: var(--danger);
 }
 
